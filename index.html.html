@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Новорічна магія векторів</title><style>
+*{box-sizing:border-box}body{margin:0;font:18px/1.5 "Segoe UI",Arial,sans-serif;background:#0d3326;color:#fff}
+header{text-align:center;padding:10px}h1{font:bold clamp(22px,3.5vw,40px)/1.2 Georgia,serif;color:#ffd66b;margin:0}
+main{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;max-width:1400px;margin:auto;padding:10px}
+@media(max-width:850px){main{grid-template-columns:1fr}}
+svg{width:100%;height:auto;border-radius:16px;border:3px solid #ffd66b;display:block}
+.p{background:#fffaf0;color:#173a2c;border-radius:16px;padding:18px}
+button,input,select,textarea{font:inherit;border-radius:10px;padding:10px 14px;border:2px solid #c9a24a}
+button{background:#b3202e;color:#fff;cursor:pointer;margin:4px 0;min-height:48px}
+button.o{display:block;width:100%;background:#fff;color:#173a2c;text-align:left}button:disabled{opacity:.6;cursor:default}
+button.ok{background:#1e7a45;color:#fff;opacity:1}button.no{background:#f3c2c2}
+.w{background:#fff0c2;border-left:6px solid #b3202e;padding:10px;border-radius:8px}
+.v{position:relative;display:inline-block}.v::before{content:"→";position:absolute;left:0;right:0;top:-.75em;text-align:center;font-size:.8em}
+.m{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}textarea{width:100%}
+li{overflow-wrap:anywhere}#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#fx i{position:absolute;top:-30px;font-style:normal;animation:f 4s linear forwards}@keyframes f{to{transform:translateY(110vh) rotate(360deg)}}
+</style></head><body>
+<header><h1>Новорічна магія векторів</h1>Прикрась кімнату до свята!</header>
+<main><div><svg id="room" viewBox="0 0 800 560" xmlns="http://www.w3.org/2000/svg" font-family="Arial" role="img" aria-label="Новорічна кімната"></svg>
+<div class="p" style="margin-top:12px"><b>Стіна побажань</b><textarea id="wt" maxlength="90" rows="2" placeholder="Напишіть своє новорічне побажання"></textarea>
+<button id="add">Додати на стіну</button> <button id="photo">Зробити спільне фото з нашою новорічною кімнатою</button><ul id="list"></ul></div></div>
+<div class="p" id="panel" aria-live="polite"></div></main><div id="fx"></div>
+<script>
+// c: вибір (перший варіант правильний), n: число, m: відповідність
+const S=[
+["Знайомство з векторами",[
+["c","Дано точки A(2; 3) і B(5; 7). Які координати вектора AB⃗?",["(3; 4)","(7; 10)","(−3; −4)","(4; 3)"],"Від координат кінця віднімаємо координати початку: (5−2; 7−3)."],
+["c","Вектор має початок у точці M, а кінець у точці K. Як його позначити?",["MK⃗","KM⃗","відрізок MK","пряма MK"],"Спочатку пишуть початок, потім кінець."],
+["n","Чому дорівнює друга координата вектора a⃗(−2; 5)?",5,"У записі (x; y) друга координата — це y."]]],
+["Векторний детектив",[
+["c","Який вектор протилежний вектору a⃗(3; −4)?",["(−3; 4)","(3; 4)","(−4; 3)","(−3; −4)"],"В обох координат змінюється знак."],
+["c","Яке твердження правильне?",["Довжина нульового вектора дорівнює 0","Рівні за довжиною вектори завжди рівні","Протилежні вектори співнапрямлені","Нульовий вектор має довжину 1"],"Рівні вектори мають однакові і довжину, і напрямок."],
+["m","Для a⃗(2; 1) доберіть відповідні координати.",[["Рівний вектору a⃗","(2; 1)"],["Протилежний вектору a⃗","(−2; −1)"],["Нульовий вектор","(0; 0)"]],"Рівні вектори мають рівні відповідні координати."]]],
+["Математична гірлянда",[
+["c","a⃗(2; −3), b⃗(4; 5). Знайдіть a⃗ + b⃗.",["(6; 2)","(6; 8)","(−2; −8)","(8; −15)"],"Додаємо відповідні координати."],
+["c","AB⃗ + BC⃗ = ?",["AC⃗","CA⃗","BA⃗","CB⃗"],"Це правило трикутника."],
+["n","a⃗(7; 2), b⃗(10; −1). Знайдіть першу координату вектора a⃗ − b⃗.",-3,"7 − 10 = −3."]]],
+["Секрет подарунків",[
+["c","a⃗(2; −1). Знайдіть 3a⃗.",["(6; −3)","(5; 2)","(6; −1)","(−6; 3)"],"Кожну координату множимо на 3."],
+["n","|a⃗| = 4. Чому дорівнює |−2a⃗|?",8,"|k·a⃗| = |k|·|a⃗| = 2·4."],
+["m","a⃗(4; −2). Установіть відповідність.",[["2a⃗","(8; −4)"],["−a⃗","(−4; 2)"],["½a⃗","(2; −1)"]],"Множимо обидві координати на число."]]],
+["Координатна магія",[
+["c","M(−1; 2), N(5; 10). Знайдіть координати MN⃗.",["(6; 8)","(4; 12)","(−6; −8)","(6; 12)"],"(5−(−1); 10−2)."],
+["n","Знайдіть довжину вектора c⃗(6; 8).",10,"√(36 + 64) = 10."],
+["n","Знайдіть довжину вектора d⃗(−5; 12).",13,"√(25 + 144) = 13."]]],
+["Фінальний новорічний виклик",[
+["c","a⃗(3; 1), b⃗(1; 4). Знайдіть 2a⃗ − b⃗.",["(5; −2)","(2; −3)","(7; 6)","(5; 6)"],"2a⃗ = (6; 2), далі віднімаємо (1; 4)."],
+["n","a⃗(2; 5), b⃗(4; 3). Знайдіть |a⃗ + b⃗|.",10,"a⃗ + b⃗ = (6; 8), довжина 10."],
+["c","Яке твердження про a⃗(2; 3) і b⃗(−4; −6) правильне?",["Колінеарні й протилежно напрямлені","Співнапрямлені","Не колінеарні","Мають рівні довжини"],"b⃗ = −2a⃗, коефіцієнт від’ємний."]]]];
+const W=["Нехай усі неприємності мають нульову довжину!","Нехай щастя додається, а проблеми віднімаються!","Нехай кожна мрія має правильний напрямок і нескінченну довжину!","Бажаємо, щоб вектор удачі завжди був співнапрямленим із вашим!","Нехай радість множиться на велике додатне число, а домашнє завдання — на нуль!","Нехай у новому році контрольні будуть легкими, а оцінки — тільки додатними!"];
+const R=["Ялинкові прикраси","Гірлянда","Сніжинки","Зірка","Подарунки","Святкова табличка"];
+let stage,task,got,wishes=[],tries;
+const $=id=>document.getElementById(id),P=$("panel");
+const t=(x,y,s,txt,c="#fff",a="middle")=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" text-anchor="${a}">${txt}</text>`;
+const r=(x,y,w,h,f,x2="")=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${x2}/>`;
+const c=(x,y,R_,f,x2="")=>`<circle cx="${x}" cy="${y}" r="${R_}" fill="${f}" ${x2}/>`;
+const esc=s=>s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+function room(){const h=i=>got.includes(i);
+let s=`<style>.b{animation:b 1.2s infinite alternate}.s{animation:s 7s linear infinite}@keyframes b{to{opacity:.3}}@keyframes s{to{transform:translateY(150px)}}</style>`
++r(0,0,800,430,"#7d2633")+r(0,430,800,130,"#8a5a32")
++`<svg x="30" y="50" width="180" height="150">${r(0,0,180,150,"#122b55")}`;
+for(let i=0;i<44;i++)s+=c((i*47)%180,(i*31)%150-(i%2)*150,2+i%2,"#fff",'class="s"')+c((i*67)%180,(i*53)%150,1.5,"#fff",'class="s"');
+s+=`</svg>`+r(30,50,180,150,"none",'stroke="#fff" stroke-width="9"')+r(117,50,6,150,"#fff")
++r(30,270,180,160,"#b9754f")+r(18,255,204,22,"#5c321f")+r(62,320,116,110,"#24120d")
++`<path class="b" d="M85 425Q80 385 108 365Q110 395 125 345Q165 385 153 425Z" fill="#ff9a1f"/><path class="b" d="M105 425Q105 395 125 380Q145 405 135 425Z" fill="#ffe066"/>`
++t(120,250,30,"⛄ 🕯️ 🐈")
++r(555,50,220,190,"#fff6dc",'rx="10" stroke="#d9a93c" stroke-width="5"')+t(665,78,18,"Стіна побажань","#7d2633");
+wishes.slice(-4).forEach((w,i)=>{const a=Array.from(w);s+=t(665,108+i*34,13,esc(a.slice(0,30).join(""))+(a.length>30?"…":""),"#173a2c")});
+s+=r(375,440,40,50,"#6b4020")+`<path d="M395 90L475 210H440L515 325H470L550 450H240L320 325H275L350 210H315Z" fill="#146b3a"/>`
++t(650,455,85,"☃️")+t(735,470,50,"🐧")+t(395,530,18,"вектори + дружба = 🎁 свято","#ffe8b0");
+if(h(1)){s+=`<path d="M335 190Q400 240 460 195M300 295Q400 355 490 300M268 410Q400 480 525 415" fill="none" stroke="#ffe8a0" stroke-width="3"/>`;
+[[355,205],[400,217],[440,208],[325,310],[370,325],[420,328],[465,314],[295,424],[350,442],[405,447],[460,440],[505,425]].forEach((p,i)=>s+=c(p[0],p[1],7,["#ff4d4d","#ffd93d","#4dd2ff"][i%3],`class="b" style="animation-delay:${i*.2}s"`))}
+if(h(0))[[395,150],[365,190],[425,185],[345,265],[405,270],[455,285],[315,375],[385,385],[445,370],[495,395]].forEach((p,i)=>s+=c(p[0],p[1],13,["#e02f3f","#ffc933","#3a7bd5","#f0f0f0"][i%4])+t(p[0],p[1]+5,13,"→","#173a2c"));
+if(h(2))[[260,70],[320,130],[490,70],[520,180],[250,210],[760,290],[590,300],[460,35]].forEach(p=>s+=t(p[0],p[1],36,"❄"));
+if(h(3))s+=t(395,108,70,"★","#ffd700");
+if(h(4))[[250,450,70,50,"#d6303f"],[330,475,55,40,"#e8b52e"],[445,460,80,55,"#2f6fbf"],[535,480,50,40,"#8e44ad"]].forEach(g=>s+=r(g[0],g[1],g[2],g[3],g[4],'rx="4"')+r(g[0]+g[2]/2-5,g[1],10,g[3],"#fff")+t(g[0]+g[2]/2,g[1]+3,22,"🎀"));
+if(h(5))s+=r(240,12,300,45,"#d6303f",'rx="12" stroke="#ffd66b" stroke-width="4"')+t(390,43,24,"З Новим 2027 роком!");
+$("room").innerHTML=s;$("list").innerHTML=wishes.map(w=>`<li>${esc(w)}</li>`).join("")}
+const V=s=>s.replace(/([A-Za-z]+)\u20d7/g,'<span class="v">$1</span>');
+const btn=(txt,fn,cls="")=>{const b=document.createElement("button");b.innerHTML=V(txt);b.className=cls;b.onclick=fn;P.appendChild(b);return b};
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function start(){stage=0;task=0;got=[];room();P.innerHTML="<h2>🎄 Кімната чекає на свято</h2><p>Пройдіть 6 етапів. Після кожного оберіть нову прикрасу та отримайте побажання. Помилятися можна: спробуйте ще раз!</p>";btn("Почати гру",show)}
+function show(){const [name,Q]=S[stage],[type,q,a,hint]=Q[task];tries=0;
+P.innerHTML=`<p>Етап ${stage+1} із 6, завдання ${task+1} із ${Q.length}</p><h2>${name}</h2><p><b>${V(q)}</b></p>`;
+const fb=document.createElement("p");let done=false;
+const check=ok=>{if(done)return false;if(ok){done=true;fb.innerHTML=V("✅ Правильно! "+hint);P.querySelectorAll("input,select,.o,.chk").forEach(e=>e.disabled=true);btn("Далі",next)}else fb.innerHTML=V("❄️ Ще не так. "+(++tries>1?"Підказка: "+hint:"Спробуйте ще раз."));return ok};
+if(type=="c")mix(a).forEach(o=>{const b=btn(o,()=>b.classList.add(check(o===a[0])?"ok":"no"),"o")});
+if(type=="n"){const i=document.createElement("input");i.placeholder="Ваше число";P.append(i);const go=()=>check(i.value.trim()!==""&&Number(i.value.trim().replace("−","-").replace(",","."))===a);btn("Перевірити",go,"chk");i.onkeydown=e=>{if(e.key=="Enter")go()}}
+if(type=="m"){const opts=mix(a.map(x=>x[1]));a.forEach(x=>{P.insertAdjacentHTML("beforeend",`<label class="m"><span>${V(x[0])}</span><select><option value="">оберіть</option>${opts.map(o=>`<option>${o}</option>`).join("")}</select></label>`)});btn("Перевірити",()=>check([...P.querySelectorAll("select")].every((s,i)=>s.value===a[i][1])),"chk")}
+P.append(fb)}
+function next(){if(++task<S[stage][1].length)return show();
+P.innerHTML="<h2>Етап пройдено! 🎉</h2><p>Оберіть, що додати до кімнати:</p>";
+R.forEach((n,i)=>{if(!got.includes(i))btn(n,()=>reward(i),"o")})}
+function reward(i){got.push(i);room();party(15);
+P.innerHTML=`<h2>Прикрасу додано!</h2><p class="w">💌 ${W[stage]}</p>`;
+stage++;task=0;btn(stage<6?"Наступний етап":"Відкрити свято",stage<6?show:finish)}
+function finish(){party(120);P.innerHTML='<h2>🎆 Свято настало!</h2><p class="w">Вітаємо! Ви довели, що навіть вектори можуть створювати справжнє новорічне диво! Нехай ваш 2027 рік буде сповнений щастя, натхнення, перемог і правильних напрямків!</p><p>Напишіть побажання та зробіть спільне фото.</p>';btn("Грати знову",start)}
+function party(n){for(let k=0;k<n;k++){const e=document.createElement("i");e.textContent=["❄️","✨","🎉","⭐"][k%4];e.style.left=Math.random()*100+"%";e.style.animationDelay=Math.random()*2+"s";$("fx").append(e);setTimeout(()=>e.remove(),6500)}}
+$("add").onclick=()=>{const v=$("wt").value.trim();if(v){wishes.push(v);$("wt").value="";room()}};
+$("photo").onclick=()=>{const s=$("room").cloneNode(true);s.setAttribute("width",1600);s.setAttribute("height",1120);
+const img=new Image();img.onload=()=>{const cv=document.createElement("canvas");cv.width=1600;cv.height=1120;cv.getContext("2d").drawImage(img,0,0,1600,1120);const a=document.createElement("a");a.download="novorichna_kimnata.png";a.href=cv.toDataURL();a.click()};
+img.onerror=()=>alert("Не вдалося зберегти фото. Зробіть знімок екрана.");
+img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(s))};
+start();
+</script></body></html>
